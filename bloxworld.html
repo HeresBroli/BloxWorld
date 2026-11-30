@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BloxWorld — Play Together</title>
+<style>
+:root{--bg:#10131b;--panel:#1a2030;--panel2:#222b3e;--text:#f5f7fb;--muted:#aab4c7;--blue:#3978f6;--green:#35c987;--line:#303b50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;font-weight:700}
+.primary{background:var(--blue);color:white}.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}
+header{height:68px;background:#151a26;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
+.brand{font-size:23px;font-weight:900;letter-spacing:-1px}.brand span{color:#5d91ff}
+.header-right{display:flex;align-items:center;gap:12px}.coin{color:#ffd45c;font-weight:800}
+main{max-width:1180px;margin:auto;padding:28px 22px 60px}.hero{padding:34px;border-radius:20px;background:linear-gradient(115deg,#253e76,#402e73 60%,#693c79);display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:190px}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 12px}.hero p{color:#e0e7ff;margin:0 0 20px}.hero-mark{font-size:80px;filter:drop-shadow(0 10px 12px #1118)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:30px 0 14px;gap:15px}.section-head h2{margin:0;font-size:22px}.search{background:var(--panel);border:1px solid var(--line);color:white;border-radius:10px;padding:10px 13px;width:min(280px,55vw);outline:none}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.game-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;transition:.18s}.game-card:hover{transform:translateY(-3px);border-color:#547ed0}.thumb{height:130px;display:grid;place-items:center;font-size:58px}.game-info{padding:14px}.game-info h3{margin:0 0 4px}.game-info p{color:var(--muted);margin:0 0 13px;font-size:13px}.game-info button{width:100%}
+#authScreen{position:fixed;inset:0;background:radial-gradient(circle at top right,#263e70,#10131b 55%);z-index:10;display:grid;place-items:center;padding:20px}
+.auth-card{width:min(420px,100%);background:#1a2030;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 20px 70px #0008}
+.auth-card h1{margin:0 0 5px;font-size:28px}.sub{color:var(--muted);margin:0 0 22px}.tabs{display:flex;gap:8px;margin-bottom:18px}.tabs button{flex:1}.tabs .active{background:var(--blue);color:white}
+.field{display:block;margin:12px 0 5px;color:#dce4f3;font-weight:700;font-size:13px}.auth-card input{width:100%;padding:12px;background:#101521;border:1px solid var(--line);border-radius:9px;color:white;outline:none}.auth-card input:focus,.search:focus{border-color:#6494ff}.auth-card .primary{width:100%;margin-top:18px}.error{color:#ff8e8e;min-height:22px;font-size:13px}.fineprint{color:#8793a8;font-size:11px;margin-top:15px}
+#gameModal{position:fixed;inset:0;background:#05070bd9;z-index:8;display:none;place-items:center;padding:18px}.game-window{width:min(650px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-height:90vh;overflow:auto}.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.game-top h2{margin:0}.close{background:#30394b;color:white;font-size:18px;padding:7px 12px}.game-area{background:#111725;border-radius:13px;padding:22px;margin-top:16px;text-align:center;min-height:230px;display:grid;place-items:center}.big-number{font-size:48px;font-weight:900}.game-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}.game-message{color:#b9c6dc;min-height:26px;margin-top:10px}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(340px,100%)}.memory-tile{height:65px;background:#263653;color:white;font-size:27px;border-radius:9px}.memory-tile.revealed{background:#3c67b4}
+footer{text-align:center;color:#77839a;padding:25px;font-size:12px}
+@media(max-width:600px){header{padding:0 16px}.hero{padding:24px}.hero-mark{font-size:55px}.hero p{max-width:240px}.header-right{gap:6px}.header-right button{padding:9px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">BLOX<span>WORLD</span></div>
+  <div class="header-right"><span class="coin">🪙 <b id="coinCount">0</b></span><span id="headerUser" style="color:#dbe4f5"></span><button class="secondary" id="logoutBtn" onclick="logout()" hidden>Log out</button></div>
+</header>
+
+<section id="authScreen">
+  <div class="auth-card">
+    <div class="brand">BLOX<span>WORLD</span></div>
+    <h1 id="authTitle">Welcome back!</h1>
+    <p class="sub" id="authSub">Log in to jump into the fun.</p>
+    <div class="tabs"><button id="loginTab" class="active secondary" onclick="setAuthMode('login')">Log in</button><button id="registerTab" class="secondary" onclick="setAuthMode('register')">Sign up</button></div>
+    <form id="authForm">
+      <label class="field" for="username">Username</label><input id="username" minlength="3" maxlength="16" autocomplete="username" required placeholder="Your player name">
+      <label class="field" for="password">Password</label><input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters">
+      <div class="error" id="authError" aria-live="polite"></div>
+      <button class="primary" type="submit" id="authSubmit">Log in</button>
+    </form>
+    <p class="fineprint">Demo project: accounts are stored only in this browser. Do not use a real or reused password. This is not secure production authentication.</p>
+  </div>
+</section>
+
+<main>
+  <section class="hero">
+    <div><h1>Your next adventure<br>starts here.</h1><p>Discover games, beat your high scores, and collect coins.</p><button class="primary" onclick="document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'})">Explore games</button></div>
+    <div class="hero-mark">🎮</div>
+  </section>
+  <div class="section-head" id="gamesSection"><h2>🔥 Popular games</h2><input class="search" id="search" placeholder="Search games..." oninput="filterGames()"></div>
+  <section class="games" id="gameGrid">
+    <article class="game-card" data-name="coin clicker"><div class="thumb" style="background:linear-gradient(135deg,#245c58,#3dbb91)">🪙</div><div class="game-info"><h3>Coin Clicker</h3><p>Tap fast and build your coin pile.</p><button class="primary" onclick="openGame('clicker')">Play now</button></div></article>
+    <article class="game-card" data-name="number guess"><div class="thumb" style="background:linear-gradient(135deg,#46347d,#9270e8)">🔢</div><div class="game-info"><h3>Number Guess</h3><p>Can you find the secret number?</p><button class="primary" onclick="openGame('guess')">Play now</button></div></article>
+    <article class="game-card" data-name="memory match"><div class="thumb" style="background:linear-gradient(135deg,#79433d,#df8a58)">🧠</div><div class="game-info"><h3>Memory Match</h3><p>Flip cards and match all the pairs.</p><button class="primary" onclick="openGame('memory')">Play now</button></div></article>
+  </section>
+</main>
+<footer> BloxWorld is an independent demo project and is not affiliated with Roblox Corporation.</footer>
+
+<div id="gameModal">
+ <div class="game-window">
+  <div class="game-top"><h2 id="gameTitle">Game</h2><button class="close" onclick="closeGame()" aria-label="Close game">✕</button></div>
+  <div class="game-area" id="gameArea"></div>
+  <div class="game-message" id="gameMessage" aria-live="polite"></div>
+ </div>
+</div>
+
+<script>
+let authMode='login', currentUser=null, coins=0, clickScore=0, secret=0, guesses=0, firstCard=null, lockBoard=false, matches=0;
+const $=id=>document.getElementById(id);
+function accounts(){try{return JSON.parse(localStorage.getItem('bloxworld_accounts')||'{}')}catch{return {}}}
+function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='login'?'Welcome back!':'Create your account';$('authSub').textContent=mode==='login'?'Log in to jump into the fun.':'Choose a username and join the fun.';$('authSubmit').textContent=mode==='login'?'Log in':'Create account';$('loginTab').classList.toggle('active',mode==='login');$('registerTab').classList.toggle('active',mode==='register');$('authError').textContent=''}
+async function hashPassword(value){const data=new TextEncoder().encode(value);const hash=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const name=$('username').value.trim(),pass=$('password').value;
+ if(!/^[a-zA-Z0-9_]{3,16}$/.test(name)){$('authError').textContent='Use 3–16 letters, numbers, or underscores.';return}
+ if(pass.length<6){$('authError').textContent='Password must be at least 6 characters.';return}
+ const db=accounts(),key=name.toLowerCase(),digest=await hashPassword(pass);
+ if(authMode==='register'){if(db[key]){$('authError').textContent='That username is already taken.';return}db[key]={username:name,passwordHash:digest,coins:0};localStorage.setItem('bloxworld_accounts',JSON.stringify(db));}
+ else if(!db[key]||db[key].passwordHash!==digest){$('authError').textContent='Incorrect username or password.';return}
+ currentUser=db[key].username;coins=db[key].coins||0;sessionStorage.setItem('bloxworld_session',key);showHome();
+});
+function showHome(){$('authScreen').style.display='none';$('headerUser').textContent='👤 '+currentUser;$('logoutBtn').hidden=false;updateCoins()}
+function updateCoins(){$('coinCount').textContent=coins;if(currentUser){const db=accounts(),key=currentUser.toLowerCase();if(db[key]){db[key].coins=coins;localStorage.setItem('bloxworld_accounts',JSON.stringify(db))}}}
+function addCoins(n){coins+=n;updateCoins()}
+function logout(){sessionStorage.removeItem('bloxworld_session');currentUser=null;$('authScreen').style.display='grid';$('headerUser').textContent='';$('logoutBtn').hidden=true;$('password').value=''}
+(function restore(){const key=sessionStorage.getItem('bloxworld_session'),db=accounts();if(key&&db[key]){currentUser=db[key].username;coins=db[key].coins||0;showHome()}})();
+function filterGames(){const q=$('search').value.toLowerCase();document.querySelectorAll('.game-card').forEach(card=>card.style.display=card.dataset.name.includes(q)?'':'none')}
+function openGame(type){$('gameModal').style.display='grid';$('gameMessage').textContent='';const area=$('gameArea');
+ if(type==='clicker'){clickScore=0;$('gameTitle').textContent='🪙 Coin Clicker';area.innerHTML='<div><div class="big-number" id="clickScore">0</div><p>Coins collected this round</p><button class="primary" id="tapCoin" style="font-size:20px;padding:18px 28px">🪙 Tap for coins!</button><div class="game-actions"><button class="secondary" id="cashOut">Collect score</button></div></div>';$('tapCoin').onclick=()=>{$('clickScore').textContent=++clickScore};$('cashOut').onclick=()=>{if(clickScore>0){addCoins(clickScore);clickScore=0;$('clickScore').textContent='0';$('gameMessage').textContent='Coins added to your account!'}}}
+ if(type==='guess'){secret=Math.floor(Math.random()*20)+1;guesses=0;$('gameTitle').textContent='🔢 Number Guess';area.innerHTML='<div><p>I'm thinking of a number from 1 to 20.</p><input id="guessInput" type="number" min="1" max="20" placeholder="Your guess" style="padding:12px;border-radius:9px;border:1px solid #445;color:#111;width:150px"><div class="game-actions"><button class="primary" id="guessBtn">Guess</button><button class="secondary" id="newGuess">New number</button></div><p id="guessFeedback"></p></div>';$('guessBtn').onclick=makeGuess;$('guessInput').addEventListener('keydown',e=>{if(e.key==='Enter')makeGuess()});$('newGuess').onclick=()=>openGame('guess')}
+ if(type==='memory'){startMemory()}
+}
+function makeGuess(){const v=Number($('guessInput').value);if(!Number.isInteger(v)||v<1||v>20){$('guessFeedback').textContent='Enter a whole number from 1 to 20.';return}guesses++;if(v===secret){$('guessFeedback').textContent='🎉 Correct! You got it in '+guesses+' guesses. +10 coins!';addCoins(10);$('guessBtn').disabled=true}else $('guessFeedback').textContent=v<secret?'Too low! Try again.':'Too high! Try again.'}
+function startMemory(){matches=0;firstCard=null;lockBoard=false;$('gameTitle').textContent='🧠 Memory Match';const icons=['🍉','🚀','🐱','⚽','🌟','🍕','🎧','🐸'];const deck=[...icons,...icons].sort(()=>Math.random()-.5);$('gameArea').innerHTML='<div><p>Find all 8 matching pairs.</p><div class="memory-grid" id="memoryGrid"></div><div style="margin-top:12px">Pairs: <b id="pairCount">0</b>/8</div><button class="secondary" style="margin-top:12px" id="restartMemory">Restart</button></div>';deck.forEach((icon,i)=>{const b=document.createElement('button');b.className='memory-tile';b.textContent='?';b.dataset.icon=icon;b.dataset.index=i;b.onclick=()=>flipCard(b);$('memoryGrid').appendChild(b)});$('restartMemory').onclick=startMemory}
+function flipCard(card){if(lockBoard||card.classList.contains('revealed')||card.classList.contains('matched'))return;card.textContent=card.dataset.icon;card.classList.add('revealed');if(!firstCard){firstCard=card;return}if(firstCard.dataset.icon===card.dataset.icon){firstCard.classList.add('matched');card.classList.add('matched');firstCard.classList.remove('revealed');card.classList.remove('revealed');firstCard=null;matches++;$('pairCount').textContent=matches;if(matches===8){addCoins(20);$('gameMessage').textContent='🏆 You matched every pair! +20 coins.'}}else{lockBoard=true;const previous=firstCard;firstCard=null;setTimeout(()=>{previous.textContent='?';card.textContent='?';previous.classList.remove('revealed');card.classList.remove('revealed');lockBoard=false},750)}}
+function closeGame(){$('gameModal').style.display='none'}
+$('gameModal').addEventListener('click',e=>{if(e.target===$('gameModal'))closeGame()});
+</script>
+</body>
+</html>
